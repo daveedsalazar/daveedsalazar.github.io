@@ -41,13 +41,13 @@ main{max-width:920px;margin:0 auto;padding:0 24px 40px}
 .slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;display:flex;justify-content:flex-start;align-items:center}
 .slide img{display:block;max-width:100%;width:auto;height:auto;max-height:78vh;cursor:zoom-in;background:var(--line)}
 .multi .strip{height:min(74vh,820px)}
-.multi .slide{justify-content:center}
 .multi .slide img{max-height:100%}
-.arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#1a1a1a;font-size:18px;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.25);display:none}
-.arrow.l{left:12px}.arrow.r{right:12px}
-.multi .arrow.show{display:block}
-@media (hover:none){.arrow{display:none!important}}
-.dots{display:flex;gap:6px;justify-content:center;padding-top:14px}
+.ctl{display:flex;align-items:center;gap:14px;padding-top:14px}
+.arrow{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);font-size:14px;line-height:1;cursor:pointer;padding:0}
+.arrow:hover:not(:disabled){border-color:var(--fg)}
+.arrow:disabled{opacity:.3;cursor:default}
+@media (hover:none){.arrow{display:none}}
+.dots{display:flex;gap:6px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--line);display:block;transition:background .2s}
 .dots i.on{background:var(--fg)}
 .cap{display:flex;gap:16px;justify-content:space-between;align-items:baseline;padding-bottom:20px;flex-wrap:wrap}
@@ -112,14 +112,14 @@ posts.sort((a,b)=> b.date.localeCompare(a.date)).forEach((p,pi)=>{
     const dots = document.createElement('div'); dots.className = 'dots';
     p.photos.forEach(()=> dots.append(document.createElement('i')));
     const L = document.createElement('button'), R = document.createElement('button');
-    L.className = 'arrow l'; R.className = 'arrow r'; L.type = R.type = 'button';
+    L.className = 'arrow'; R.className = 'arrow'; L.type = R.type = 'button';
     L.innerHTML = '&larr;'; R.innerHTML = '&rarr;'; L.setAttribute('aria-label','Previous photo'); R.setAttribute('aria-label','Next photo');
     const idx = ()=> strip.clientWidth ? Math.round(strip.scrollLeft / strip.clientWidth) : 0;
     const go = i => strip.scrollTo({left: Math.max(0,Math.min(p.photos.length-1,i)) * strip.clientWidth, behavior:'smooth'});
     const upd = ()=>{
       const i = idx();
       [...dots.children].forEach((d,k)=> d.classList.toggle('on', k===i));
-      L.classList.toggle('show', i>0); R.classList.toggle('show', i<p.photos.length-1);
+      L.disabled = i<=0; R.disabled = i>=p.photos.length-1;
     };
     L.onclick = ()=> go(idx()-1); R.onclick = ()=> go(idx()+1);
     strip.addEventListener('scroll', upd);
@@ -128,7 +128,7 @@ posts.sort((a,b)=> b.date.localeCompare(a.date)).forEach((p,pi)=>{
       if(e.key==='ArrowLeft'){ e.preventDefault(); go(idx()-1); }
     });
     window.addEventListener('resize', upd);
-    stage.append(L, R); dotsEl = dots; upd(); requestAnimationFrame(upd); window.addEventListener('load', upd);
+    const ctl = document.createElement('div'); ctl.className = 'ctl'; ctl.append(L, dots, R); dotsEl = ctl; upd(); requestAnimationFrame(upd); window.addEventListener('load', upd);
   }
 
   const cap = document.createElement('div'); cap.className = 'cap';
