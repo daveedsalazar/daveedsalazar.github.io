@@ -42,6 +42,11 @@ main{max-width:920px;margin:0 auto;padding:0 24px 40px}
 .slide img{display:block;max-width:100%;width:auto;height:auto;max-height:78vh;cursor:zoom-in;background:var(--line)}
 .multi .strip{height:min(74vh,820px)}
 .multi .slide img{max-height:100%}
+@media (min-width:700px){
+.pair .strip{gap:16px;height:auto}
+.pair .slide{flex:0 0 calc((100% - 16px)/2);scroll-snap-align:start;align-items:flex-start}
+.pair .slide img{width:100%;max-height:none;height:auto}
+}
 .ctl{display:flex;align-items:center;gap:14px;padding-top:14px}
 .arrow{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);font-size:14px;line-height:1;cursor:pointer;padding:0}
 .arrow:hover:not(:disabled){border-color:var(--fg)}
@@ -101,7 +106,7 @@ posts.sort((a,b)=> b.date.localeCompare(a.date)).forEach((p,pi)=>{
   const multi = p.photos.length > 1;
   let dotsEl = null;
   const post = document.createElement('article');
-  post.className = 'post' + (multi ? ' multi' : '');
+  post.className = 'post' + (multi ? ' multi' : '') + (multi && p.photos.length>2 && p.photos.every(x=>x.h>x.w) ? ' pair' : '');
   const stage = document.createElement('div'); stage.className = 'stage';
   const strip = document.createElement('div'); strip.className = 'strip';
   if(multi){ strip.tabIndex = 0; strip.setAttribute('aria-label', p.title+' photos, swipe or use arrow keys'); }
@@ -122,12 +127,16 @@ posts.sort((a,b)=> b.date.localeCompare(a.date)).forEach((p,pi)=>{
     const L = document.createElement('button'), R = document.createElement('button');
     L.className = 'arrow'; R.className = 'arrow'; L.type = R.type = 'button';
     L.innerHTML = '&larr;'; R.innerHTML = '&rarr;'; L.setAttribute('aria-label','Previous photo'); R.setAttribute('aria-label','Next photo');
-    const idx = ()=> strip.clientWidth ? Math.round(strip.scrollLeft / strip.clientWidth) : 0;
-    const go = i => strip.scrollTo({left: Math.max(0,Math.min(p.photos.length-1,i)) * strip.clientWidth, behavior:'smooth'});
+    const mq = window.matchMedia('(min-width:700px)');
+    const pv = ()=> post.classList.contains('pair') && mq.matches ? 2 : 1;
+    const maxI = ()=> p.photos.length - pv();
+    const step = ()=>{ const s = strip.children; return s.length>1 && s[1].offsetLeft>s[0].offsetLeft ? s[1].offsetLeft - s[0].offsetLeft : strip.clientWidth; };
+    const idx = ()=> step() ? Math.round(strip.scrollLeft / step()) : 0;
+    const go = i => strip.scrollTo({left: Math.max(0,Math.min(maxI(),i)) * step(), behavior:'smooth'});
     const upd = ()=>{
-      const i = idx();
-      [...dots.children].forEach((d,k)=> d.classList.toggle('on', k===i));
-      L.disabled = i<=0; R.disabled = i>=p.photos.length-1;
+      const i = Math.min(idx(), maxI());
+      [...dots.children].forEach((d,k)=>{ d.style.display = k<=maxI() ? '' : 'none'; d.classList.toggle('on', k===i); });
+      L.disabled = i<=0; R.disabled = i>=maxI();
     };
     L.onclick = ()=> go(idx()-1); R.onclick = ()=> go(idx()+1);
     strip.addEventListener('scroll', upd);
