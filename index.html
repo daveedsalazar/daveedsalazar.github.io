@@ -47,6 +47,11 @@ main{max-width:920px;margin:0 auto;padding:0 24px 40px}
 .pair .slide{flex:0 0 calc((100% - 16px)/2);scroll-snap-align:start;align-items:flex-start}
 .pair .slide img{width:100%;max-height:none;height:auto}
 }
+@media (min-width:700px){
+.peek .strip{gap:16px;height:min(74vh,720px)}
+.peek .slide{flex:0 0 auto;scroll-snap-align:start}
+.peek .slide img{height:100%;width:auto;max-width:none;max-height:none}
+}
 .ctl{display:flex;align-items:center;gap:14px;padding-top:14px}
 .arrow{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);font-size:14px;line-height:1;cursor:pointer;padding:0}
 .arrow:hover:not(:disabled){border-color:var(--fg)}
@@ -88,11 +93,11 @@ const posts = [
     {src:"slow-mornings-4.jpg", w:1363, h:2048}
   ]},
   {title:"El Niño", date:"2026-12-08", desc:"“The past is now part of my future, the present is well out of hand.”", photos:[
-    {src:"el-nino.jpg", w:1365, h:2048},
-    {src:"el-nino-2.jpg", w:2048, h:1365}
+    {src:"el-nino.jpg", w:1365, h:2048}
   ]},
   {title:"Remy", date:"2026-11-15", desc:"Let\u2019s look for rocks.", photos:[
-    {src:"remy.jpg", w:1366, h:2048}
+    {src:"remy.jpg", w:1366, h:2048},
+    {src:"remy-2.jpg", w:2048, h:1365}
   ]},
   {title:"B&W Spring 2026", date:"2026-12-16", desc:"", photos:[
     {src:"bw-spring-1.jpg", w:731, h:1036},
@@ -109,7 +114,7 @@ posts.sort((a,b)=> b.date.localeCompare(a.date)).forEach((p,pi)=>{
   const multi = p.photos.length > 1;
   let dotsEl = null;
   const post = document.createElement('article');
-  post.className = 'post' + (multi ? ' multi' : '') + (multi && p.photos.length>2 && p.photos.every(x=>x.h>x.w) ? ' pair' : '');
+  post.className = 'post' + (multi ? ' multi' : '') + (multi && p.photos.length>2 && p.photos.every(x=>x.h>x.w) ? ' pair' : '') + (multi && p.photos.some(x=>x.h>x.w) && p.photos.some(x=>x.w>=x.h) ? ' peek' : '');
   const stage = document.createElement('div'); stage.className = 'stage';
   const strip = document.createElement('div'); strip.className = 'strip';
   if(multi){ strip.tabIndex = 0; strip.setAttribute('aria-label', p.title+' photos, swipe or use arrow keys'); }
