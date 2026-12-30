@@ -84,6 +84,11 @@ footer{max-width:920px;margin:0 auto;padding:0 24px 72px;color:var(--muted);font
 // A post with one photo shows normally. A post with 2+ photos becomes a swipe-sideways carousel.
 // "src" is the image shown. Optional "full" is a bigger file opened on click.
 const posts = [
+  {title:"Lomo Turquoise", date:"2026-12-30", desc:"Goofing around with some funny film.", photos:[
+    {src:"lomo-turquoise-1.jpg", w:2048, h:2048},
+    {src:"lomo-turquoise-3.jpg", w:2048, h:2048},
+    {src:"lomo-turquoise-2.jpg", w:2048, h:2048}
+  ]},
   {title:"Burnt Ends", date:"2026-12-11", desc:"Your holiday dreams.", photos:[
     {src:"burnt-ends.jpg", w:2048, h:1365}
   ]},
@@ -115,7 +120,7 @@ posts.sort((a,b)=> b.date.localeCompare(a.date)).forEach((p,pi)=>{
   const multi = p.photos.length > 1;
   let dotsEl = null;
   const post = document.createElement('article');
-  post.className = 'post' + (multi ? ' multi' : '') + (multi && p.photos.length>2 && p.photos.every(x=>x.h>x.w) ? ' pair' : '') + (multi && p.photos.some(x=>x.h>x.w) && p.photos.some(x=>x.w>=x.h) ? ' peek' : '');
+  post.className = 'post' + (multi ? ' multi' : '') + (multi && p.photos.length>2 && p.photos.every(x=>x.h>=x.w) ? ' pair' : '') + (multi && p.photos.some(x=>x.h>x.w) && p.photos.some(x=>x.w>x.h) ? ' peek' : '');
   const stage = document.createElement('div'); stage.className = 'stage';
   const strip = document.createElement('div'); strip.className = 'strip';
   if(multi){ strip.tabIndex = 0; strip.setAttribute('aria-label', p.title+' photos, swipe or use arrow keys'); }
@@ -155,7 +160,7 @@ posts.sort((a,b)=> b.date.localeCompare(a.date)).forEach((p,pi)=>{
       if(e.key==='ArrowLeft'){ e.preventDefault(); go(idx()-1); }
     });
     if(post.classList.contains('peek')){
-      const land = p.photos.find(x=>x.w>=x.h);
+      const land = p.photos.find(x=>x.w>x.h);
       const setH = ()=>{ strip.style.height = mq.matches && strip.clientWidth ? Math.round(strip.clientWidth * land.h / land.w) + 'px' : ''; };
       setH(); requestAnimationFrame(()=>{ setH(); upd(); }); window.addEventListener('resize', ()=>{ setH(); upd(); }); window.addEventListener('load', ()=>{ setH(); upd(); });
     }
